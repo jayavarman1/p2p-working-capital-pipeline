@@ -1,0 +1,8 @@
+p2p_duckdb:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../warehouse/p2p_analytics.duckdb
+      schema: main
+      threads: 4

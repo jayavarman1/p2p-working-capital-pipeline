@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: fct_three_way_match
+    description: "Invoice-level 3-way match fact table joining PO, Goods Receipt, and Invoice."
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+      - name: vendor_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vendor_scorecard')
+                field: vendor_id
+      - name: match_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['exact_match', 'qty_variance', 'price_variance', 'qty_and_price_variance', 'maverick_spend']
+      - name: at_risk_amount
+        data_tests: [not_null]
+
+  - name: fct_duplicate_invoices
+    description: "Suspected duplicate vendor invoices detected via LAG window function within 3 days."
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+      - name: suspected_original_invoice_id
+        data_tests: [not_null]
+      - name: vendor_id
+        data_tests: [not_null]
+      - name: duplicate_exposure_amount
+        data_tests: [not_null]
+
+  - name: fct_working_capital_kpis
+    description: "Monthly vendor-level Days Payable Outstanding (DPO), on-time payment rate, and missed early-pay discounts."
+    columns:
+      - name: kpi_month
+        data_tests: [not_null]
+      - name: vendor_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vendor_scorecard')
+                field: vendor_id
+      - name: total_invoiced_amount
+        data_tests: [not_null]
+
+  - name: dim_vendor_scorecard
+    description: "Vendor reliability scorecard combining delivery accuracy, billing accuracy, duplicate risk, and spend volume."
+    columns:
+      - name: vendor_id
+        data_tests: [unique, not_null]
+      - name: reliability_score
+        data_tests: [not_null]
+      - name: risk_tier
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['low_risk', 'medium_risk', 'high_risk']

@@ -1,0 +1,70 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: "Raw ERP tables ingested idempotently from data/raw/ CSV files into DuckDB."
+    schema: bronze
+    loaded_at_field: _ingested_at
+    freshness:
+      warn_after: { count: 24, period: hour }
+      error_after: { count: 48, period: hour }
+    tables:
+      - name: vendors
+        description: "Raw vendor master records."
+        columns:
+          - name: vendor_id
+            data_tests: [not_null]
+          - name: _ingested_at
+            data_tests: [not_null]
+          - name: _source_file
+            data_tests: [not_null]
+          - name: _row_hash
+            data_tests: [not_null]
+
+      - name: purchase_orders
+        description: "Raw purchase order header/line transactions."
+        columns:
+          - name: po_id
+            data_tests: [not_null]
+          - name: vendor_id
+            data_tests: [not_null]
+          - name: _ingested_at
+            data_tests: [not_null]
+          - name: _row_hash
+            data_tests: [not_null]
+
+      - name: goods_receipts
+        description: "Raw warehouse goods receipt records linked to POs."
+        columns:
+          - name: gr_id
+            data_tests: [not_null]
+          - name: po_id
+            data_tests: [not_null]
+          - name: _ingested_at
+            data_tests: [not_null]
+          - name: _row_hash
+            data_tests: [not_null]
+
+      - name: vendor_invoices
+        description: "Raw accounts payable vendor invoices (may include NULL po_id for maverick spend)."
+        columns:
+          - name: invoice_id
+            data_tests: [not_null]
+          - name: vendor_id
+            data_tests: [not_null]
+          - name: _ingested_at
+            data_tests: [not_null]
+          - name: _row_hash
+            data_tests: [not_null]
+
+      - name: vendor_payments
+        description: "Raw outgoing payment settlements against vendor invoices."
+        columns:
+          - name: payment_id
+            data_tests: [not_null]
+          - name: invoice_id
+            data_tests: [not_null]
+          - name: _ingested_at
+            data_tests: [not_null]
+          - name: _row_hash
+            data_tests: [not_null]
